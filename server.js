@@ -86,7 +86,8 @@ app.post('/api/surveys', upload.single('addressPhoto'), async (req, res) => {
     mobile,
     address,
     installed,
-    installed_kw: installed === 'yes' ? Number(installedKw || 0) : null,
+    // store electricity connection kW if provided (independent of installed)
+    installed_kw: installedKw !== undefined && installedKw !== '' ? Number(installedKw) : null,
     monthly_bill: Number(monthlyBill),
     interested,
     photo_path: photoPath,

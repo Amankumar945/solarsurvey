@@ -44,6 +44,18 @@
 
           <div class="field inline">
             <div>
+              <label>Location (auto)</label>
+              <div class="hint" id="geoStatus">Not captured</div>
+              <input type="hidden" id="latitude" name="latitude" />
+              <input type="hidden" id="longitude" name="longitude" />
+            </div>
+            <div style="align-self: end;">
+              <button type="button" id="captureLocation" class="btn">Capture Location</button>
+            </div>
+          </div>
+
+          <div class="field inline">
+            <div>
               <label for="installed">Solar system already installed?</label>
               <select id="installed" name="installed" required>
                 <option value="" disabled selected>Select</option>

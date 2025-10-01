@@ -121,8 +121,9 @@
         return qs.toString();
       }
 
-      async function fetchItems() {
-        const res = await safeFetch(API_BASE + '/api/admin/surveys?' + buildQS());
+      async function fetchItems(qsOverride) {
+        const url = API_BASE + '/api/admin/surveys' + (qsOverride ? ('?' + qsOverride) : ('?' + buildQS()));
+        const res = await safeFetch(url);
         if (!res.ok) return { items: [] };
         return res.json();
       }
@@ -147,6 +148,21 @@
           rows.appendChild(tr);
         }
         bindLocationButtons();
+      }
+
+      async function loadAllTime() {
+        try {
+          const res = await safeFetch(API_BASE + '/api/admin/stats/all');
+          if (res.ok) {
+            const d = await res.json();
+            if (typeof d.count === 'number' && d.count > 0) {
+              allTimeCount.textContent = d.count;
+              return;
+            }
+          }
+        } catch {}
+        const allData = await fetchItems('');
+        allTimeCount.textContent = (allData.items || []).length;
       }
 
       async function refreshAll() {
@@ -203,14 +219,19 @@
         if (filterTo.value) parts.push(`To: ${filterTo.value}`);
         if (filterName.value.trim()) parts.push(`Name: ${filterName.value.trim()}`);
         if (parts.length) { doc.setFontSize(10); doc.text(parts.join(' | '), margin, y); y += 18; }
-        const headers = ['Created','Name','Mobile','Address','Installed','kW','Bill','Interested','Latitude','Longitude'];
-        const colWidths = [120,100,90,200,70,50,60,80,80,80];
+        const headers = ['Created','Name','Mobile','Address','Installed','kW','Bill','Interested','Lat','Lng','Map'];
+        const colWidths = [100,80,85,150,45,40,55,55,60,60,40];
         doc.setFontSize(9);
-        function drawRow(vals) {
+        function drawRow(vals, opts) {
           let x = margin; const h = 16;
           for (let i=0;i<vals.length;i++) {
             const text = String(vals[i]).slice(0,60);
-            doc.text(text, x+2, y+12, { maxWidth: colWidths[i]-4 });
+            if (opts && opts.linkIndex === i && opts.url) {
+              if (doc.textWithLink) { doc.textWithLink(text, x+2, y+12, { url: opts.url }); }
+              else { doc.text(text, x+2, y+12); }
+            } else {
+              doc.text(text, x+2, y+12, { maxWidth: colWidths[i]-4 });
+            }
             doc.rect(x, y, colWidths[i], h);
             x += colWidths[i];
           }
@@ -219,18 +240,23 @@
         }
         drawRow(headers);
         for (const it of items) {
-          drawRow([
+          const lat = (it.latitude ?? '');
+          const lng = (it.longitude ?? '');
+          const mapUrl = (lat!=='' && lng!=='') ? `https://www.google.com/maps?q=${lat},${lng}` : '';
+          const values = [
             new Date(it.created_at).toLocaleString(),
             it.name||'',
             it.mobile||'',
-            it.address||'',
+            (it.address||'').replace(/\n/g,' '),
             it.installed||'',
-            it.installed_kw??'',
-            it.monthly_bill??'',
-            it.interested||'',
-            it.latitude??'',
-            it.longitude??''
-          ]);
+            it.installed_kw ?? '',
+            it.monthly_bill ?? '',
+            it.interested || '',
+            lat,
+            lng,
+            mapUrl ? 'Open' : ''
+          ];
+          drawRow(values, mapUrl ? { linkIndex: 10, url: mapUrl } : undefined);
         }
         doc.save('surveys.pdf');
       });
@@ -281,7 +307,7 @@
           map = L.map(mapEl).setView([20.5937, 78.9629], 4);
           L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenStreetMap contributors' }).addTo(map);
           const hint = document.getElementById('map-hint');
-          if (hint) hint.textContent = 'Using OpenStreetMap tiles (no API key needed).';
+          if (hint) hint.textContent = '';
         }
       }
 
@@ -369,8 +395,12 @@
       }
 
       async function loadAllTime() {
-        const res = await safeFetch(API_BASE + '/api/admin/stats/all');
-        if (res.ok) { const data = await res.json(); allTimeCount.textContent = data.count; }
+        try {
+          const res = await safeFetch(API_BASE + '/api/admin/stats/all');
+          if (res.ok) { const data = await res.json(); allTimeCount.textContent = data.count; return; }
+        } catch {}
+        const { items } = await fetchItems('');
+        allTimeCount.textContent = (items || []).length;
       }
     </script>
   </body>
