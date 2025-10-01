@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Admin Login - Solar Survey</title>
+    <link rel="stylesheet" href="styles.css" />
+    <style>
+      .center { max-width: 420px; margin: 64px auto; }
+    </style>
+  </head>
+  <body>
+    <main class="container center">
+      <section class="card">
+        <h2>Admin Login</h2>
+        <form id="login-form">
+          <div class="field">
+            <label for="username">Username</label>
+            <input id="username" name="username" required />
+          </div>
+          <div class="field">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required />
+          </div>
+          <div class="actions">
+            <button class="btn primary" type="submit">Login</button>
+          </div>
+          <div id="login-result" class="hint"></div>
+        </form>
+      </section>
+    </main>
+
+    <script>
+      document.getElementById('login-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const fd = new URLSearchParams();
+        fd.set('username', document.getElementById('username').value);
+        fd.set('password', document.getElementById('password').value);
+        const res = await fetch('/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: fd });
+        if (res.ok) {
+          location.href = '/dashboard';
+        } else {
+          document.getElementById('login-result').textContent = 'Invalid credentials';
+        }
+      });
+    </script>
+  </body>
+  </html>
+
+

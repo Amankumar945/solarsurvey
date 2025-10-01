@@ -1,0 +1,19 @@
+# Node / OS
+node_modules/
+npm-debug.log*
+package-lock.json
+.DS_Store
+
+# Local data/uploads
+uploads/
+admins.db
+surveys.db
+data.db
+
+# Env / editor
+.env
+.env.*
+.vscode/
+.idea/
+
+

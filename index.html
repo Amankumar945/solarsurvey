@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Solar Survey</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="navbar">
+      <div class="container nav-inner">
+        <div class="brand">Solar Survey</div>
+        <nav>
+          <a class="btn" href="/admin" title="Admin Login">Admin Login</a>
+        </nav>
+      </div>
+    </header>
+    <main class="container">
+      <h1>Solar Survey Form</h1>
+      <form id="solar-form" novalidate enctype="multipart/form-data">
+        <section class="card">
+          <div class="field">
+            <label for="name">Full Name</label>
+            <input type="text" id="name" name="name" placeholder="Enter your name" required />
+          </div>
+
+          <div class="field">
+            <label for="mobile">Mobile Number</label>
+            <input type="tel" id="mobile" name="mobile" inputmode="tel" placeholder="10-digit number (if provided)" />
+            <small class="hint">Leave empty or enter exactly 10 digits</small>
+          </div>
+
+          <div class="field">
+            <label for="address">Address</label>
+            <textarea id="address" name="address" rows="3" placeholder="Street, City, State" required></textarea>
+          </div>
+
+          <div class="field">
+            <label for="addressPhoto">Site photo (optional)</label>
+            <input type="file" id="addressPhoto" name="addressPhoto" accept="image/*" capture="environment" />
+            <small class="hint">Upload a clear image of the location</small>
+            <div id="photoPreview" class="preview hidden"></div>
+          </div>
+
+          <div class="field inline">
+            <div>
+              <label>Location (auto)</label>
+              <div class="hint" id="geoStatus">Not captured</div>
+              <input type="hidden" id="latitude" name="latitude" />
+              <input type="hidden" id="longitude" name="longitude" />
+            </div>
+            <div style="align-self: end;">
+              <button type="button" id="captureLocation" class="btn">Capture Location</button>
+            </div>
+          </div>
+
+          <div class="field inline">
+            <div>
+              <label for="installed">Solar system already installed?</label>
+              <select id="installed" name="installed" required>
+                <option value="" disabled selected>Select</option>
+                <option value="yes">Yes</option>
+                <option value="no">No</option>
+              </select>
+            </div>
+
+            <div id="installed-kw-wrap" class="conditional hidden">
+              <label for="installedKw">Existing system size (kW)</label>
+              <input type="number" id="installedKw" name="installedKw" min="0" step="0.1" placeholder="e.g., 3.0" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="monthlyBill">Approx monthly electricity bill (₹)</label>
+            <input type="number" id="monthlyBill" name="monthlyBill" min="0" step="100" placeholder="e.g., 2500" required />
+          </div>
+
+          <div class="field">
+            <label for="interested">Do you want to install a solar system?</label>
+            <select id="interested" name="interested" required>
+              <option value="" disabled selected>Select</option>
+              <option value="yes">Yes</option>
+              <option value="no">No</option>
+              <option value="maybe">Maybe / Need more info</option>
+            </select>
+          </div>
+
+          <div class="actions">
+            <button type="submit" class="btn primary">Submit</button>
+            <button type="reset" class="btn">Reset</button>
+          </div>
+        </section>
+
+        <section id="result" class="card hidden" aria-live="polite"></section>
+      </form>
+    </main>
+
+    <noscript>
+      JavaScript is required to use this form.
+    </noscript>
+    <script src="script.js"></script>
+  </body>
+  </html>
+
+
