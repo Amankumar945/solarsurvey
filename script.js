@@ -16,12 +16,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const longitudeInput = document.getElementById('longitude');
 
   function toggleInstalledKw() {
-    const isInstalled = installedSelect.value === 'yes';
-    installedKwWrap.classList.toggle('hidden', !isInstalled);
-    installedKwInput.required = isInstalled;
-    if (!isInstalled) {
-      installedKwInput.value = '';
-    }
+    // Always visible and optional for "Electricity connection (kW)"
+    installedKwWrap.classList.remove('hidden');
+    installedKwInput.required = false;
+    installedKwInput.disabled = false;
   }
 
   function clearErrors() {
@@ -58,7 +56,8 @@ document.addEventListener('DOMContentLoaded', () => {
       showError(installedSelect, 'Please select an option');
       valid = false;
     }
-    if (installedSelect.value === 'yes') {
+    // Electricity connection kW is optional but must be >= 0 if provided
+    if (installedKwInput.value.trim() !== '') {
       const kw = parseFloat(installedKwInput.value);
       if (Number.isNaN(kw) || kw < 0) {
         showError(installedKwInput, 'Enter a valid kW value');
@@ -131,19 +130,19 @@ document.addEventListener('DOMContentLoaded', () => {
 
   captureBtn?.addEventListener('click', () => {
     if (!navigator.geolocation) {
-      geoStatus.textContent = 'Geolocation not supported.';
+      if (geoStatus) geoStatus.textContent = 'Geolocation not supported.';
       return;
     }
-    geoStatus.textContent = 'Capturing location...';
+    if (geoStatus) geoStatus.textContent = 'Capturing location...';
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         const { latitude, longitude } = pos.coords;
-        latitudeInput.value = String(latitude);
-        longitudeInput.value = String(longitude);
-        geoStatus.textContent = `Lat: ${latitude.toFixed(5)}, Lng: ${longitude.toFixed(5)}`;
+        if (latitudeInput) latitudeInput.value = String(latitude);
+        if (longitudeInput) longitudeInput.value = String(longitude);
+        if (geoStatus) geoStatus.textContent = `Lat: ${latitude.toFixed(5)}, Lng: ${longitude.toFixed(5)}`;
       },
       () => {
-        geoStatus.textContent = 'Failed to get location.';
+        if (geoStatus) geoStatus.textContent = 'Failed to get location.';
       },
       { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
     );
