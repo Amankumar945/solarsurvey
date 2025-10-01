@@ -40,14 +40,14 @@ app.use(express.json());
 const admins = Datastore.create({ filename: path.join(__dirname, 'admins.db'), autoload: true });
 const surveys = Datastore.create({ filename: path.join(__dirname, 'surveys.db'), autoload: true });
 
-// Seed default admin if not exists
+// Seed default admin if not exists (never use weak defaults)
 const defaultUser = 'admin';
-const defaultPass = 'admin123';
+const defaultPass = process.env.ADMIN_DEFAULT_PASSWORD || 'PrefuelE@2k25';
 admins.findOne({ username: defaultUser }).then(async (row) => {
   if (!row) {
     const hash = bcrypt.hashSync(defaultPass, 10);
     await admins.insert({ username: defaultUser, password_hash: hash });
-    console.log('Seeded default admin: admin / admin123');
+    console.log('Seeded default admin user. Remember to change the password in production.');
   }
 });
 
