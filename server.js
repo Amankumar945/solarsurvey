@@ -1,4 +1,6 @@
 'use strict';
+// Load .env if present
+try { require('dotenv').config(); } catch (_) {}
 
 const path = require('path');
 const fs = require('fs');
